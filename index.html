@@ -1,0 +1,44 @@
+<!doctype html><html lang=pt-BR><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name=theme-color content="#e8193e"><meta name=mobile-web-app-capable content=yes><meta name=apple-mobile-web-app-capable content=yes><meta name=apple-mobile-web-app-status-bar-style content=black-translucent><meta name=apple-mobile-web-app-title content=Loginoblast><link rel=manifest href=manifest.webmanifest><link rel=apple-touch-icon href=icon-512.svg><title>Loginoblast · FairfaxWorks Games</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0c0c10;color:white;font:16px Arial,sans-serif}main{display:grid;grid-template-columns:49% 51%;min-height:100svh}aside{position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 44%,#ff6746,#ed193d 53%,#910323);display:grid;place-items:center}aside:before{content:"";position:absolute;inset:0;background:radial-gradient(#24051840 1px,transparent 2px) 0 0/8px 8px;mask-image:linear-gradient(125deg,black,transparent 55%,black)}svg{width:100%;position:absolute}header,footer{position:absolute;left:8%;font-weight:900;letter-spacing:-1px;font-size:21px}header{top:6%}footer{bottom:7%;font-size:clamp(26px,3vw,58px);letter-spacing:-2px}section{width:min(400px,84%);margin:auto;padding:42px 0}b{font:bold italic 32px Arial;letter-spacing:-2px}em,button.link{color:#ff5869}h1{overflow-wrap:anywhere;font-size:34px;letter-spacing:-1.5px;margin:36px 0 10px}p,small{color:#b4b3c0;line-height:1.5}label{display:block;margin:20px 0 8px;font-size:14px}input,button{width:100%;border-radius:11px;padding:16px;font:inherit;color:white;background:#1a1a21;border:1px solid #36363f}button{cursor:pointer;font-weight:bold;margin-top:12px}button:hover{filter:brightness(1.2)}.primary{background:#e8193e;border:none;margin-top:22px}.link{background:none;border:none;padding:5px;width:auto;font-size:14px}small{display:block;margin-top:26px;border-top:1px solid #303038;padding-top:16px}article{text-align:center}output{color:#ff909c;display:block}span{display:flex;gap:8px}span button{font-size:24px}button[aria-pressed=true]{border-color:#ff4260;background:#441626}div{position:relative}div button.link{position:absolute;right:10px;bottom:13px}#pw{padding-right:85px}
+@media(max-width:760px){main{display:block}aside{height:116px}svg{width:200px;right:-17px}header{top:44%}footer{display:none}section{padding:25px 0}h1{margin-top:22px;font-size:29px}}
+</style>
+<main><aside><svg viewBox="0 0 600 600" aria-hidden="true"><g transform="rotate(-13 300 300)" fill="none" stroke="#ff987e" opacity=".65"><circle cx="300" cy="300" r="223"/><circle cx="300" cy="300" r="196" stroke-dasharray="3 10"/><ellipse cx="300" cy="300" rx="350" ry="86"/></g>
+<path fill="#160e1a" d="M125 357L42 399 151 282 120 216 225 224 255 118 290 177 482 75 430 210 582 180 464 304 511 390 401 376 350 495 310 412 129 522 181 392 60 438Z"/>
+<path fill="#9c092d" d="M320 154L184 355H283L222 487 426 264H316L390 154Z"/><path fill="white" d="M312 132L176 333H275L214 465 418 242H308L382 132Z"/>
+<path fill="white" d="M104 102l8 31 31 8-31 8-8 31-8-31-31-8 31-8ZM488 408l7 24 24 7-24 7-7 24-7-24-24-7 24-7Z"/></svg><header>FairfaxWorks Games</header><footer>Uma conta.<br>Dois launchers.</footer></aside>
+<section><b>Login<em>oblast</em></b><div id=installBar hidden><button class=primary id=installButton>📲 Instalar o app</button></div><form autocomplete=off></form><small>ALPHA 0.1　•　Use apenas dados fictícios. Ao recarregar a página, as contas de teste são apagadas.</small></section></main>
+<script>
+const f=document.querySelector('form'),users=[],icons=['⚡','🪐','👾','🔥']
+const btn=(t,a,c='link')=>'<button type=button class="'+c+'" onclick="'+a+'">'+t+'</button>'
+const field=(name,label,type='text',extra='')=>'<label for="'+name+'">'+label+'</label><input required id="'+name+'" type="'+type+'" '+extra+'>'
+let current,guest={name:'Player01',avatar:0}
+function showAuth(reg=false){
+f.innerHTML='<h1>'+(reg?'Crie sua conta':'Boas-vindas!')+'</h1><p>'+(reg?'Escolha seu nome de jogador.':'Entre na sua conta FairfaxWorks Games.')+'</p>'+
+(reg?field('nick','Usuário','text','pattern="[a-zA-Z0-9_]{3,20}" placeholder="3 a 20 letras, números ou _"')+field('mail','E-mail de teste','email','placeholder="jogador@example.com"'):field('nick','Usuário ou e-mail'))+
+'<div>'+field('pw','Senha de teste','password','minlength=6 placeholder="Mínimo de 6 caracteres" autocomplete=new-password')+btn('Mostrar','toggle(this)')+'</div><output></output><button class=primary>'+(reg?'Criar conta':'Entrar　→')+'</button>'+
+(reg?'':btn('Explorar como visitante','profile(guest)','secondary'))+'<article>'+(reg?'Já tem conta? ':'Primeira vez? ')+btn(reg?'Entrar':'Criar conta','showAuth('+!reg+')')+'</article>'
+f.onsubmit=async e=>{
+e.preventDefault()
+const name=f.querySelector('#nick').value.trim(),key=name.toLowerCase(),out=f.querySelector('output')
+const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(f.querySelector('#pw').value)))).join('.')
+let u=users.find(x=>x.name.toLowerCase()===key||x.email===key)
+if(reg){
+const email=f.querySelector('#mail').value.toLowerCase()
+if(u||users.some(x=>x.email===email))return out.value='Usuário ou e-mail já cadastrado.'
+users.push(u={name,email,hash,avatar:0})
+}else if(!u||u.hash!==hash)return out.value='Confira os dados ou crie uma conta de teste.'
+profile(u)
+}}
+function toggle(b){const i=f.querySelector('#pw');i.type=i.type==='text'?'password':'text';b.textContent=i.type==='text'?'Ocultar':'Mostrar'}
+function profile(u){
+current=u
+f.innerHTML='<h1>'+icons[u.avatar]+' '+u.name+'</h1><p>'+(u===guest?'Visitante':'Conta de teste')+'</p><label>Escolha seu avatar</label><span>'+icons.map((x,i)=>btn(x,'current.avatar='+i+';profile(current)','icon')).join('')+'</span><h2>Launchers</h2><p>Moco Launcher · Android<br>Windex Launcher · Windows</p><p>Integrações em desenvolvimento.</p>'+btn('Sair','showAuth()','secondary')
+f.querySelectorAll('.icon').forEach((b,i)=>b.setAttribute('aria-pressed',i===u.avatar))
+}
+let installEvent
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvent=e;document.querySelector('#installBar').hidden=false})
+document.querySelector('#installButton').addEventListener('click',async()=>{if(!installEvent)return;installEvent.prompt();await installEvent.userChoice;installEvent=null;document.querySelector('#installBar').hidden=true})
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})
+showAuth()
+</script></html>
