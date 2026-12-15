@@ -13,6 +13,9 @@ const f=document.querySelector('form'),users=[],icons=['⚡','🪐','👾','🔥
 const btn=(t,a,c='link')=>'<button type=button class="'+c+'" onclick="'+a+'">'+t+'</button>'
 const field=(name,label,type='text',extra='')=>'<label for="'+name+'">'+label+'</label><input required id="'+name+'" type="'+type+'" '+extra+'>'
 let current,guest={name:'Player01',avatar:0}
+const returnTo=new URLSearchParams(location.search).get('return_to')
+function encodeSession(data){return btoa(encodeURIComponent(JSON.stringify(data)))}
+function finishLogin(u){if(u===guest&&returnTo){profile(u);return}const session={name:u.name,avatar:u.avatar||0,kind:'account',issued:Date.now()};localStorage.setItem('loginoblast_session',JSON.stringify(session));if(returnTo){try{const destination=new URL(returnTo);destination.searchParams.set('loginoblast_token',encodeSession(session));location.href=destination.href;return}catch(error){}}profile(u)}
 function showAuth(reg=false){
 f.innerHTML='<h1>'+(reg?'Crie sua conta':'Boas-vindas!')+'</h1><p>'+(reg?'Escolha seu nome de jogador.':'Entre na sua conta FairfaxWorks Games.')+'</p>'+
 (reg?field('nick','Usuário','text','pattern="[a-zA-Z0-9_]{3,20}" placeholder="3 a 20 letras, números ou _"')+field('mail','E-mail de teste','email','placeholder="jogador@example.com"'):field('nick','Usuário ou e-mail'))+
@@ -28,12 +31,12 @@ const email=f.querySelector('#mail').value.toLowerCase()
 if(u||users.some(x=>x.email===email))return out.value='Usuário ou e-mail já cadastrado.'
 users.push(u={name,email,hash,avatar:0})
 }else if(!u||u.hash!==hash)return out.value='Confira os dados ou crie uma conta de teste.'
-profile(u)
+ finishLogin(u)
 }}
 function toggle(b){const i=f.querySelector('#pw');i.type=i.type==='text'?'password':'text';b.textContent=i.type==='text'?'Ocultar':'Mostrar'}
 function profile(u){
 current=u
-f.innerHTML='<h1>'+icons[u.avatar]+' '+u.name+'</h1><p>'+(u===guest?'Visitante':'Conta de teste')+'</p><label>Escolha seu avatar</label><span>'+icons.map((x,i)=>btn(x,'current.avatar='+i+';profile(current)','icon')).join('')+'</span><h2>Launchers</h2><p>Moco Launcher · Android<br>Windex Launcher · Windows</p><p>Integrações em desenvolvimento.</p>'+btn('Sair','showAuth()','secondary')
+f.innerHTML='<h1>'+icons[u.avatar]+' '+u.name+'</h1><p>'+(u===guest?'Visitante':'Conta de teste')+'</p><label>Escolha seu avatar</label><span>'+icons.map((x,i)=>btn(x,'current.avatar='+i+';profile(current)','icon')).join('')+'</span><h2>Launchers</h2><p>Moco Launcher · Android<br>Windex Launcher · Windows</p><p>Integrações em desenvolvimento.</p>'+(returnTo&&u!==guest?btn('Continuar para o PixelBlast','finishLogin(current)','primary'):'')+btn('Sair','showAuth()','secondary')
 f.querySelectorAll('.icon').forEach((b,i)=>b.setAttribute('aria-pressed',i===u.avatar))
 }
 let installEvent
