@@ -2,7 +2,7 @@
   "name": "PixelBlast Alpha 1.0.0",
   "short_name": "PixelBlast",
   "lang": "pt-BR",
-  "start_url": "./?build=4",
+  "start_url": "./?build=5",
   "display": "standalone",
   "orientation": "landscape",
   "background_color": "#08090d",
