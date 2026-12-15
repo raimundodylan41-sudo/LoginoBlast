@@ -1,4 +1,4 @@
-const CACHE='pixelblast-alpha-100-v2';
+const CACHE='pixelblast-alpha-100-v3-joysticks';
 const CORE=['./','./index.html','./manifest.webmanifest','./icon-192.svg','./icon-512.svg','./dev/characters/characters.json','./dev/bots.json'];
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(CORE)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',event=>event.waitUntil(self.clients.claim()));
