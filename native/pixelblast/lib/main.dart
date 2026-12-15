@@ -144,7 +144,26 @@ class _MenuButton extends StatelessWidget {
   final VoidCallback onTap;
   const _MenuButton({required this.label, required this.icon, required this.onTap, this.primary = false});
   @override
-  Widget build(BuildContext context) => Padding(padding: const EdgeInsets.only(bottom: 9), child: SizedBox(width: 300, child: FilledButton.icon(onPressed: onTap, icon: Icon(icon), label: Align(alignment: Alignment.centerLeft, child: Text(label)), style: FilledButton.styleFrom(backgroundColor: primary ? const Color(0xfff32648) : const Color(0xff151923), foregroundColor: Colors.white, side: primary ? BorderSide.none : const BorderSide(color: Color(0xff343943)), padding: const EdgeInsets.symmetric(horizontal: 17, vertical: 16), textStyle: const TextStyle(fontWeight: FontWeight.w900, letterSpacing: 1.1))));
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 9),
+      child: SizedBox(
+        width: 300,
+        child: FilledButton.icon(
+          onPressed: onTap,
+          icon: Icon(icon),
+          label: Align(alignment: Alignment.centerLeft, child: Text(label)),
+          style: FilledButton.styleFrom(
+            backgroundColor: primary ? const Color(0xfff32648) : const Color(0xff151923),
+            foregroundColor: Colors.white,
+            side: primary ? BorderSide.none : const BorderSide(color: Color(0xff343943)),
+            padding: const EdgeInsets.symmetric(horizontal: 17, vertical: 16),
+            textStyle: const TextStyle(fontWeight: FontWeight.w900, letterSpacing: 1.1),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 class _MenuBackdropPainter extends CustomPainter {
