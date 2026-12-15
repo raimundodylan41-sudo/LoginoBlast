@@ -26,11 +26,9 @@ jobs:
       - name: Build Loginoblast APK
         working-directory: native/loginoblast
         run: |
-          cp pubspec.yaml /tmp/loginoblast_pubspec.yaml
-          cp lib/main.dart /tmp/loginoblast_main.dart
-          flutter create --overwrite --platforms=android --org com.fairfaxworks --project-name loginoblast --no-pub .
-          cp /tmp/loginoblast_pubspec.yaml pubspec.yaml
-          cp /tmp/loginoblast_main.dart lib/main.dart
+          tmp_dir=$(mktemp -d)
+          flutter create --platforms=android --org com.fairfaxworks --project-name loginoblast --no-pub "$tmp_dir/loginoblast"
+          cp -R "$tmp_dir/loginoblast/android" .
           cp ../../native/ci/loginoblast_AndroidManifest.xml android/app/src/main/AndroidManifest.xml
           flutter pub get
           flutter build apk --release
@@ -38,11 +36,9 @@ jobs:
       - name: Build Pixelblast APK
         working-directory: native/pixelblast
         run: |
-          cp pubspec.yaml /tmp/pixelblast_pubspec.yaml
-          cp lib/main.dart /tmp/pixelblast_main.dart
-          flutter create --overwrite --platforms=android --org com.fairfaxworks --project-name pixelblast --no-pub .
-          cp /tmp/pixelblast_pubspec.yaml pubspec.yaml
-          cp /tmp/pixelblast_main.dart lib/main.dart
+          tmp_dir=$(mktemp -d)
+          flutter create --platforms=android --org com.fairfaxworks --project-name pixelblast --no-pub "$tmp_dir/pixelblast"
+          cp -R "$tmp_dir/pixelblast/android" .
           cp ../../native/ci/pixelblast_AndroidManifest.xml android/app/src/main/AndroidManifest.xml
           flutter pub get
           flutter build apk --release
