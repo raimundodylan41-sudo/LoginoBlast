@@ -38,6 +38,7 @@ class _PixelBlastRootState extends State<PixelBlastRoot> {
   final _appLinks = AppLinks();
   StreamSubscription<Uri>? _linkSubscription;
   String? _user;
+  bool _menu = true;
 
   @override
   void initState() {
@@ -61,7 +62,7 @@ class _PixelBlastRootState extends State<PixelBlastRoot> {
     if (user == null || user.isEmpty) return;
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString('pixelblast_user', user);
-    if (mounted) setState(() => _user = user);
+    if (mounted) setState(() { _user = user; _menu = true; });
   }
 
   @override
@@ -71,11 +72,17 @@ class _PixelBlastRootState extends State<PixelBlastRoot> {
   }
 
   @override
-  Widget build(BuildContext context) => _user == null ? LoginGate(onOpenLogin: _openLogin) : GamePage(user: _user!, onLogout: () async {
-        final prefs = await SharedPreferences.getInstance();
-        await prefs.remove('pixelblast_user');
-        if (mounted) setState(() => _user = null);
-      });
+  Widget build(BuildContext context) {
+    if (_user == null) return LoginGate(onOpenLogin: _openLogin);
+    if (_menu) return MainMenu(user: _user!, onPlay: () => setState(() => _menu = false), onLogout: _logout);
+    return GamePage(user: _user!, onMenu: () => setState(() => _menu = true));
+  }
+
+  Future<void> _logout() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove('pixelblast_user');
+    if (mounted) setState(() { _user = null; _menu = true; });
+  }
 
   Future<void> _openLogin() async {
     final uri = Uri.parse('loginoblast://open?return_to=pixelblast');
@@ -83,6 +90,74 @@ class _PixelBlastRootState extends State<PixelBlastRoot> {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Instale o Loginoblast para entrar no Pixelblast.')));
     }
   }
+}
+
+class MainMenu extends StatelessWidget {
+  final String user;
+  final VoidCallback onPlay;
+  final VoidCallback onLogout;
+  const MainMenu({super.key, required this.user, required this.onPlay, required this.onLogout});
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        backgroundColor: const Color(0xff08090d),
+        body: SafeArea(child: Stack(children: [
+          Positioned.fill(child: CustomPaint(painter: _MenuBackdropPainter())),
+          Padding(padding: const EdgeInsets.symmetric(horizontal: 34, vertical: 24), child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Expanded(flex: 5, child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+              const Text('FAIRFAXWORKS GAMES', style: TextStyle(color: Color(0xff7be7e8), fontSize: 12, fontWeight: FontWeight.bold, letterSpacing: 3)),
+              Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                const Row(children: [Icon(Icons.bolt, color: Color(0xfff32648), size: 44), SizedBox(width: 8), Text('PIXELBLAST', style: TextStyle(fontSize: 43, fontWeight: FontWeight.w900, fontStyle: FontStyle.italic, letterSpacing: -3))]),
+                const SizedBox(height: 7),
+                const Text('ALPHA 1.0.0  //  QUARANTINE YARD', style: TextStyle(color: Color(0xffaeb2bc), fontSize: 11, letterSpacing: 2)),
+                const SizedBox(height: 28),
+                _MenuButton(label: 'JOGAR', icon: Icons.play_arrow, primary: true, onTap: onPlay),
+                _MenuButton(label: 'PERSONAGENS', icon: Icons.people_outline, onTap: () => _info(context, 'Vex está pronto para entrar em campo.')),
+                _MenuButton(label: 'TREINAMENTO', icon: Icons.sports_esports_outlined, onTap: () => _info(context, 'Use o joystick esquerdo para mover e o direito para mirar e atacar.')),
+                _MenuButton(label: 'CONFIGURAÇÕES', icon: Icons.tune, onTap: () => _info(context, 'Controles móveis e tela cheia estão ativos.')),
+              ]),
+              Row(children: [const Icon(Icons.account_circle_outlined, color: Color(0xff7c8290), size: 18), const SizedBox(width: 8), Text('CONECTADO COMO ${user.toUpperCase()}', style: const TextStyle(color: Color(0xff7c8290), fontSize: 10, letterSpacing: 1.2)), const Spacer(), TextButton(onPressed: onLogout, child: const Text('SAIR', style: TextStyle(color: Color(0xffff5d4e), fontWeight: FontWeight.bold)))])
+            ])),
+            const SizedBox(width: 30),
+            Expanded(flex: 4, child: Center(child: Container(padding: const EdgeInsets.all(22), decoration: BoxDecoration(color: const Color(0xcc10131b), border: Border.all(color: const Color(0xfff3264855)), boxShadow: const [BoxShadow(color: Color(0x55000000), blurRadius: 30, spreadRadius: 3)]), child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+              const Text('ZONA 01', style: TextStyle(color: Color(0xffffcc66), fontWeight: FontWeight.bold, letterSpacing: 2)),
+              const SizedBox(height: 10),
+              const Text('QUARANTINE YARD', style: TextStyle(fontSize: 24, fontWeight: FontWeight.w900)),
+              const SizedBox(height: 16),
+              const Text('LOCAL MATCH  //  BOTS ONLINE', style: TextStyle(color: Color(0xff7be7e8), fontSize: 11, letterSpacing: 1.3)),
+              const SizedBox(height: 20),
+              Row(children: [Container(width: 9, height: 9, decoration: const BoxDecoration(color: Color(0xff39d98a), shape: BoxShape.circle)), const SizedBox(width: 8), const Text('5 ZUMBIS ATIVOS', style: TextStyle(color: Color(0xffb7bbc7)))]),
+              const SizedBox(height: 8),
+              const Text('VEX  //  COMBAT SYSTEM', style: TextStyle(color: Color(0xffb7bbc7))),
+            ])))
+          ])),
+        ])),
+      );
+
+  void _info(BuildContext context, String text) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text), behavior: SnackBarBehavior.floating));
+}
+
+class _MenuButton extends StatelessWidget {
+  final String label;
+  final IconData icon;
+  final bool primary;
+  final VoidCallback onTap;
+  const _MenuButton({required this.label, required this.icon, required this.onTap, this.primary = false});
+  @override
+  Widget build(BuildContext context) => Padding(padding: const EdgeInsets.only(bottom: 9), child: SizedBox(width: 300, child: FilledButton.icon(onPressed: onTap, icon: Icon(icon), label: Align(alignment: Alignment.centerLeft, child: Text(label)), style: FilledButton.styleFrom(backgroundColor: primary ? const Color(0xfff32648) : const Color(0xff151923), foregroundColor: Colors.white, side: primary ? BorderSide.none : const BorderSide(color: Color(0xff343943)), padding: const EdgeInsets.symmetric(horizontal: 17, vertical: 16), textStyle: const TextStyle(fontWeight: FontWeight.w900, letterSpacing: 1.1))));
+}
+
+class _MenuBackdropPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final grid = Paint()..color = const Color(0x12ffffff)..strokeWidth = 1;
+    for (double x = 0; x < size.width; x += 48) canvas.drawLine(Offset(x, 0), Offset(x, size.height), grid);
+    for (double y = 0; y < size.height; y += 48) canvas.drawLine(Offset(0, y), Offset(size.width, y), grid);
+    final glow = Paint()..shader = RadialGradient(colors: [const Color(0x55f32648), Colors.transparent]).createShader(Rect.fromCircle(center: Offset(size.width * .82, size.height * .35), radius: size.height * .7));
+    canvas.drawCircle(Offset(size.width * .82, size.height * .35), size.height * .7, glow);
+  }
+  @override
+  bool shouldRepaint(covariant _MenuBackdropPainter oldDelegate) => false;
 }
 
 class LoginGate extends StatelessWidget {
@@ -125,8 +200,8 @@ class Bullet {
 
 class GamePage extends StatefulWidget {
   final String user;
-  final VoidCallback onLogout;
-  const GamePage({super.key, required this.user, required this.onLogout});
+  final VoidCallback onMenu;
+  const GamePage({super.key, required this.user, required this.onMenu});
   @override
   State<GamePage> createState() => _GamePageState();
 }
@@ -247,7 +322,7 @@ class _GamePageState extends State<GamePage> {
         Text('PONTOS  ${_kills * 100}    ABATES  $_kills', style: const TextStyle(color: Color(0xff89909d), fontSize: 10)),
       ]));
 
-  Widget _topActions() => Row(children: [Container(padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8), color: const Color(0xdd080a0d), child: Text('ZUMBIS: ${_bots.where((bot) => !bot.dead).length} ATIVOS\nWAVE 01 // QUARANTINE YARD', textAlign: TextAlign.right, style: const TextStyle(fontSize: 10, color: Color(0xffffcc66), height: 1.5))), const SizedBox(width: 8), IconButton(onPressed: widget.onLogout, icon: const Icon(Icons.logout), color: Colors.white70)]);
+  Widget _topActions() => Row(children: [Container(padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8), color: const Color(0xdd080a0d), child: Text('ZUMBIS: ${_bots.where((bot) => !bot.dead).length} ATIVOS\nWAVE 01 // QUARANTINE YARD', textAlign: TextAlign.right, style: const TextStyle(fontSize: 10, color: Color(0xffffcc66), height: 1.5))), const SizedBox(width: 8), IconButton(onPressed: widget.onMenu, icon: const Icon(Icons.menu), color: Colors.white70, tooltip: 'Menu')]);
 }
 
 class _Joystick extends StatelessWidget {
