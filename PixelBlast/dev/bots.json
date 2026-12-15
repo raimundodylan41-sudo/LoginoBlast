@@ -1,0 +1,15 @@
+{
+  "schema": "pixelblast-bot-v1",
+  "bots": [
+    {
+      "id": "zombie",
+      "name": "Zumbi",
+      "behavior": "chase-and-attack",
+      "attack_animation": null,
+      "assets": {
+        "idle": "characters/Zombie/1-idle/1000054653.gif",
+        "run": "characters/Zombie/2-correndo/1000054654.gif"
+      }
+    }
+  ]
+}

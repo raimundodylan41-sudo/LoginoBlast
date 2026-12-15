@@ -1,0 +1,15 @@
+{
+  "schema": "pixelblast-character-v1",
+  "required_order": ["1-idle", "2-atirando", "3-hurt-face"],
+  "characters": [
+    {
+      "id": "vex",
+      "name": "Vex",
+      "assets": {
+        "idle": "Vex/1-idle/1000054325.gif",
+        "atirando": "Vex/2-atirando/1000054652.gif",
+        "hurtFace": "Vex/3-hurt-face/1000054243.gif"
+      }
+    }
+  ]
+}
