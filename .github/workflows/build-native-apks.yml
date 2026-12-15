@@ -1,0 +1,53 @@
+name: Build FairfaxWorks native APKs
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'native/**'
+      - '.github/workflows/build-native-apks.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Build Loginoblast APK
+        working-directory: native/loginoblast
+        run: |
+          tmp_dir=$(mktemp -d)
+          flutter create --platforms=android --org com.fairfaxworks --project-name loginoblast --no-pub "$tmp_dir/loginoblast"
+          cp -R "$tmp_dir/loginoblast/android" .
+          cp ../../native/ci/loginoblast_AndroidManifest.xml android/app/src/main/AndroidManifest.xml
+          flutter pub get
+          flutter build apk --release
+
+      - name: Build Pixelblast APK
+        working-directory: native/pixelblast
+        run: |
+          tmp_dir=$(mktemp -d)
+          flutter create --platforms=android --org com.fairfaxworks --project-name pixelblast --no-pub "$tmp_dir/pixelblast"
+          cp -R "$tmp_dir/pixelblast/android" .
+          cp ../../native/ci/pixelblast_AndroidManifest.xml android/app/src/main/AndroidManifest.xml
+          flutter pub get
+          flutter build apk --release
+
+      - name: Upload APKs
+        uses: actions/upload-artifact@v4
+        with:
+          name: FairfaxWorks-native-apks
+          path: |
+            native/loginoblast/build/app/outputs/flutter-apk/app-release.apk
+            native/pixelblast/build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error
