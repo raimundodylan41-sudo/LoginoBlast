@@ -129,7 +129,7 @@ class MainMenu extends StatelessWidget {
               Row(children: [Container(width: 9, height: 9, decoration: const BoxDecoration(color: Color(0xff39d98a), shape: BoxShape.circle)), const SizedBox(width: 8), const Text('5 ZUMBIS ATIVOS', style: TextStyle(color: Color(0xffb7bbc7)))]),
               const SizedBox(height: 8),
               const Text('VEX  //  COMBAT SYSTEM', style: TextStyle(color: Color(0xffb7bbc7))),
-            ])))
+            ]))))
           ])),
         ])),
       );
